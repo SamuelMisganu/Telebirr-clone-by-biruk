@@ -31,9 +31,6 @@ Flutter Launcher Icons: The app's launcher icons are customized using the flutte
 
 Installation
 To run this Flutter project on your local machine, follow these steps:
-
-Clone the Repository:
-git clone https://github.com/br7tutorial/Telebirr-App-Clone.git
 cd Telebirr-App-Clone
 
 
@@ -49,7 +46,7 @@ flutter run
 Ensure you have Flutter and Dart installed on your system. If not, refer to the official Flutter installation guide: Flutter Installation
 
 Additional Notes
-This project is a clone created by Biruk (br7tutorial) and is not affiliated with Ethio Telecom or the Telebirr app.
+This project is a clone created by Abushy and is not affiliated with Ethio Telecom or the Telebirr app.
 
 Contributions, bug reports, and suggestions are welcome. Feel free to open issues or contribute to the project.
 
