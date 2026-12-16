@@ -1,3 +1,4 @@
+
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../widgets/transaction detail.dart';
@@ -15,16 +16,23 @@ class TransactionSuccessPage extends StatefulWidget {
   });
 
   @override
-  State<TransactionSuccessPage> createState() => _TransactionSuccessPageState();
+  State<TransactionSuccessPage> createState() =>
+      _TransactionSuccessPageState();
 }
 
-class _TransactionSuccessPageState extends State<TransactionSuccessPage> {
+class _TransactionSuccessPageState
+    extends State<TransactionSuccessPage> {
+  static const primaryGreen = Color(0xFF8CC63F);
+
   late final String _transactionTime;
   late final String _transactionNumber;
+
+  double get totalAmount => widget.amount + widget.serviceFee;
 
   @override
   void initState() {
     super.initState();
+
     _transactionTime = _formatCurrentTime();
     _transactionNumber = _generateTransactionId();
 
@@ -41,6 +49,7 @@ class _TransactionSuccessPageState extends State<TransactionSuccessPage> {
   String _formatCurrentTime() {
     final now = DateTime.now();
     String twoDigits(int n) => n.toString().padLeft(2, '0');
+
     return '${now.year}/${twoDigits(now.month)}/${twoDigits(now.day)} '
         '${twoDigits(now.hour)}:${twoDigits(now.minute)}:${twoDigits(now.second)}';
   }
@@ -48,15 +57,17 @@ class _TransactionSuccessPageState extends State<TransactionSuccessPage> {
   String _generateTransactionId() {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     final random = Random();
-    final suffix =
-        List.generate(8, (index) => chars[random.nextInt(chars.length)]).join();
-    return 'DK$suffix';
+
+    final suffix = List.generate(
+      8,
+      (index) => chars[random.nextInt(chars.length)],
+    ).join();
+
+    return 'DL$suffix';
   }
 
   @override
   Widget build(BuildContext context) {
-    const primaryGreen = Color(0xFF8CC63F);
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -64,51 +75,18 @@ class _TransactionSuccessPageState extends State<TransactionSuccessPage> {
           padding: const EdgeInsets.fromLTRB(18, 22, 18, 22),
           child: Column(
             children: [
-              // 1. Top Download & Share Row
+              // Download and Share
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  GestureDetector(
-                    onTap: () {},
-                    child: const Row(
-                      children: [
-                        Icon(Icons.download_outlined,
-                            color: primaryGreen, size: 19),
-                        SizedBox(width: 4),
-                        Text(
-                          'Download',
-                          style: TextStyle(
-                            color: primaryGreen,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () {},
-                    child: const Row(
-                      children: [
-                        Icon(Icons.share_outlined,
-                            color: primaryGreen, size: 19),
-                        SizedBox(width: 4),
-                        Text(
-                          'Share',
-                          style: TextStyle(
-                            color: primaryGreen,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  _topAction(Icons.download_outlined, 'Download'),
+                  _topAction(Icons.share_outlined, 'Share'),
                 ],
               ),
+
               const SizedBox(height: 18),
 
-              // 2. Green Checkmark Circle & "Successful"
+              // Success icon
               Container(
                 width: 50,
                 height: 50,
@@ -116,29 +94,35 @@ class _TransactionSuccessPageState extends State<TransactionSuccessPage> {
                   color: primaryGreen,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.check, color: Colors.white, size: 29),
+                child: const Icon(
+                  Icons.check,
+                  color: Colors.white,
+                  size: 29,
+                ),
               ),
+
               const SizedBox(height: 9),
+
               const Text(
                 'Successful',
                 style: TextStyle(
                   color: primaryGreen,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
                 ),
               ),
-              const SizedBox(height: 46),
 
-              // 3. Dynamic Negative Amount
+              const SizedBox(height: 36),
+
+              // Total amount including service fee
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
                 children: [
                   Text(
-                    '-${widget.amount.toStringAsFixed(2)}',
+                    '-${totalAmount.toStringAsFixed(2)}',
                     style: const TextStyle(
-                      fontSize: 29,
+                      fontSize: 28,
                       fontWeight: FontWeight.w400,
                       color: Color(0xFF1A1A1A),
                       letterSpacing: -0.4,
@@ -148,32 +132,56 @@ class _TransactionSuccessPageState extends State<TransactionSuccessPage> {
                   const Text(
                     '(ETB)',
                     style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
+                      fontSize: 11,
                       color: Color(0xFF333333),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 26),
-              const Divider(thickness: 1, height: 1, color: Color(0xFFF2F2F2)),
-              const SizedBox(height: 15),
-              // 4. Transaction Metadata Rows
-              _buildDetailRow('Transaction Time:', _transactionTime),
-              const SizedBox(height: 13),
-              _buildDetailRow('Transaction Type:', 'Transfer Money'),
-              const SizedBox(height: 13),
-              _buildDetailRow('Transaction To:', widget.recipientName),
-              const SizedBox(height: 13),
-              _buildDetailRow('Transaction Number:', _transactionNumber),
-              const SizedBox(height: 13),
+
+              const SizedBox(height: 22),
+
+              const Divider(
+                thickness: 1,
+                height: 1,
+                color: Color(0xFFF2F2F2),
+              ),
+
+              const SizedBox(height: 14),
+
+              // Transaction details
+              _buildDetailRow(
+                'Transaction Time:',
+                _transactionTime,
+              ),
+              const SizedBox(height: 12),
+
+              _buildDetailRow(
+                'Transaction Type:',
+                'Transfer Money',
+              ),
+              const SizedBox(height: 12),
+
+              _buildDetailRow(
+                'Transaction To:',
+                widget.recipientName,
+              ),
+              const SizedBox(height: 12),
+
+              _buildDetailRow(
+                'Transaction Number:',
+                _transactionNumber,
+              ),
+              const SizedBox(height: 12),
+
               _buildDetailRow(
                 'Service Fee:',
                 '-${widget.serviceFee.toStringAsFixed(2)} ETB',
               ),
-              const SizedBox(height: 15),
 
-              // 5. Right-aligned QR Code Link
+              const SizedBox(height: 14),
+
+              // QR Code
               Align(
                 alignment: Alignment.centerRight,
                 child: GestureDetector(
@@ -181,13 +189,17 @@ class _TransactionSuccessPageState extends State<TransactionSuccessPage> {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.qr_code_2, color: primaryGreen, size: 20),
+                      Icon(
+                        Icons.qr_code_2,
+                        color: primaryGreen,
+                        size: 19,
+                      ),
                       SizedBox(width: 5),
                       Text(
                         'QR Code',
                         style: TextStyle(
                           color: primaryGreen,
-                          fontSize: 14,
+                          fontSize: 13,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -195,9 +207,10 @@ class _TransactionSuccessPageState extends State<TransactionSuccessPage> {
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
 
-              // 6. FAYDA Promo Banner Image
+              const SizedBox(height: 16),
+
+              // FAYDA banner
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: Image.asset(
@@ -206,9 +219,10 @@ class _TransactionSuccessPageState extends State<TransactionSuccessPage> {
                   fit: BoxFit.fitWidth,
                 ),
               ),
+
               const SizedBox(height: 9),
 
-              // 7. Banner Indicator Dots
+              // Banner dots
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -225,7 +239,10 @@ class _TransactionSuccessPageState extends State<TransactionSuccessPage> {
                     width: 6.5,
                     height: 6.5,
                     decoration: BoxDecoration(
-                      border: Border.all(color: primaryGreen, width: 1),
+                      border: Border.all(
+                        color: primaryGreen,
+                        width: 1,
+                      ),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -234,13 +251,15 @@ class _TransactionSuccessPageState extends State<TransactionSuccessPage> {
 
               const Spacer(),
 
-              // 8. Bottom Finished Button
+              // Finished button
               SizedBox(
                 width: 195,
                 height: 44,
                 child: ElevatedButton(
                   onPressed: () {
-                    Navigator.of(context).popUntil((route) => route.isFirst);
+                    Navigator.of(context).popUntil(
+                      (route) => route.isFirst,
+                    );
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primaryGreen,
@@ -253,12 +272,13 @@ class _TransactionSuccessPageState extends State<TransactionSuccessPage> {
                   child: const Text(
                     'Finished',
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
               ),
+
               const SizedBox(height: 10),
             ],
           ),
@@ -267,24 +287,50 @@ class _TransactionSuccessPageState extends State<TransactionSuccessPage> {
     );
   }
 
+  Widget _topAction(IconData icon, String label) {
+    return GestureDetector(
+      onTap: () {},
+      child: Row(
+        children: [
+          Icon(icon, color: primaryGreen, size: 18),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              color: primaryGreen,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildDetailRow(String label, String value) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w400,
-            color: Color(0xFF8C8C8C),
+        Flexible(
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w400,
+              color: Color(0xFF8C8C8C),
+            ),
           ),
         ),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w400,
-            color: Color(0xFF1A1A1A),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w400,
+              color: Color(0xFF1A1A1A),
+            ),
           ),
         ),
       ],
