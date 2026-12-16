@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../widgets/balance_info.dart';
 import 'transaction_success_page.dart';
 
@@ -19,7 +20,11 @@ class SendAmountPage extends StatefulWidget {
 class _SendAmountPageState extends State<SendAmountPage> {
   static const _primaryGreen = Color(0xFF8CC63F);
   String _amount = '';
+  final TextEditingController _feeController =
+      TextEditingController(text: '1.00');
   final TextEditingController _notesController = TextEditingController();
+
+  double get _parsedFee => double.tryParse(_feeController.text.trim()) ?? 0.0;
 
   void _onKeyPress(String value) {
     setState(() {
@@ -39,7 +44,7 @@ class _SendAmountPageState extends State<SendAmountPage> {
     final originalAmount = double.tryParse(_amount) ?? 0.0;
     if (originalAmount <= 0) return;
 
-    const serviceFee = 1.00;
+    final serviceFee = _parsedFee;
     final totalAmount = originalAmount + serviceFee;
     final availableBalance = BalanceNotifier.currentBalance.value;
 
@@ -176,7 +181,7 @@ class _SendAmountPageState extends State<SendAmountPage> {
               child: ElevatedButton(
                 onPressed: () {
                   Navigator.pop(sheetContext);
-                  _showPinBottomSheet(originalAmount, totalAmount);
+                  _showPinBottomSheet(originalAmount, serviceFee, totalAmount);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _primaryGreen,
@@ -197,7 +202,8 @@ class _SendAmountPageState extends State<SendAmountPage> {
       ),
     );
   }
-  void _showPinBottomSheet(double originalAmount, double totalAmount) {
+  void _showPinBottomSheet(
+      double originalAmount, double serviceFee, double totalAmount) {
     String enteredPin = '';
 
     showModalBottomSheet(
@@ -221,6 +227,7 @@ class _SendAmountPageState extends State<SendAmountPage> {
                     builder: (_) => TransactionSuccessPage(
                       amount: originalAmount,
                       recipientName: widget.recipientName,
+                      serviceFee: serviceFee,
                     ),
                   ),
                 );
@@ -479,6 +486,7 @@ class _SendAmountPageState extends State<SendAmountPage> {
 
   @override
   void dispose() {
+    _feeController.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -546,7 +554,42 @@ class _SendAmountPageState extends State<SendAmountPage> {
                       ),
                     ],
                   ),
-                  const Divider(height: 24),
+                  const Divider(height: 20),
+                  Row(
+                    children: [
+                      const Text(
+                        'Service fee (ETB): ',
+                        style: TextStyle(fontSize: 13, color: Colors.black54),
+                      ),
+                      Expanded(
+                        child: TextField(
+                          controller: _feeController,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(
+                              RegExp(r'^\d*\.?\d{0,2}'),
+                            ),
+                          ],
+                          onChanged: (_) => setState(() {}),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
+                          decoration: const InputDecoration(
+                            hintText: '0.00',
+                            hintStyle:
+                                TextStyle(color: Colors.black38, fontSize: 14),
+                            border: InputBorder.none,
+                            isDense: true,
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 20),
                   TextField(
                     controller: _notesController,
                     textInputAction: TextInputAction.done,
