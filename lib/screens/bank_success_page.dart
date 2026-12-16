@@ -1,3 +1,4 @@
+
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../widgets/transaction detail.dart';
@@ -26,9 +27,13 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
   late final String _transactionTime;
   late final String _transactionNumber;
 
+  // Amount + Service Fee
+  double get totalAmount => widget.amount + widget.serviceFee;
+
   @override
   void initState() {
     super.initState();
+
     _transactionTime = _formatCurrentTime();
     _transactionNumber = _generateTransactionId();
 
@@ -44,7 +49,10 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
 
   String _formatCurrentTime() {
     final now = DateTime.now();
-    String twoDigits(int n) => n.toString().padLeft(2, '0');
+
+    String twoDigits(int n) =>
+        n.toString().padLeft(2, '0');
+
     return '${now.year}/${twoDigits(now.month)}/${twoDigits(now.day)} '
         '${twoDigits(now.hour)}:${twoDigits(now.minute)}:${twoDigits(now.second)}';
   }
@@ -52,8 +60,12 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
   String _generateTransactionId() {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     final random = Random();
-    final suffix =
-        List.generate(8, (index) => chars[random.nextInt(chars.length)]).join();
+
+    final suffix = List.generate(
+      8,
+      (index) => chars[random.nextInt(chars.length)],
+    ).join();
+
     return 'DL$suffix';
   }
 
@@ -68,7 +80,7 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
           padding: const EdgeInsets.fromLTRB(18, 22, 18, 22),
           child: Column(
             children: [
-              // 1. Top Download & Share Row
+              // 1. Download and Share
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -76,15 +88,17 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
                     onTap: () {},
                     child: const Row(
                       children: [
-                        Icon(Icons.download_outlined,
-                            color: primaryGreen, size: 19),
+                        Icon(
+                          Icons.download_outlined,
+                          color: primaryGreen,
+                          size: 18,
+                        ),
                         SizedBox(width: 4),
                         Text(
                           'Download',
                           style: TextStyle(
                             color: primaryGreen,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
+                            fontSize: 13,
                           ),
                         ),
                       ],
@@ -94,15 +108,17 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
                     onTap: () {},
                     child: const Row(
                       children: [
-                        Icon(Icons.share_outlined,
-                            color: primaryGreen, size: 19),
+                        Icon(
+                          Icons.share_outlined,
+                          color: primaryGreen,
+                          size: 18,
+                        ),
                         SizedBox(width: 4),
                         Text(
                           'Share',
                           style: TextStyle(
                             color: primaryGreen,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
+                            fontSize: 13,
                           ),
                         ),
                       ],
@@ -110,9 +126,10 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
                   ),
                 ],
               ),
+
               const SizedBox(height: 18),
 
-              // 2. Green Checkmark Circle & "Successful"
+              // 2. Successful Checkmark
               Container(
                 width: 50,
                 height: 50,
@@ -120,29 +137,36 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
                   color: primaryGreen,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.check, color: Colors.white, size: 29),
+                child: const Icon(
+                  Icons.check,
+                  color: Colors.white,
+                  size: 29,
+                ),
               ),
+
               const SizedBox(height: 9),
+
               const Text(
                 'Successful',
                 style: TextStyle(
                   color: primaryGreen,
-                  fontSize: 14.5,
+                  fontSize: 14,
                   fontWeight: FontWeight.w400,
                 ),
               ),
+
               const SizedBox(height: 36),
 
-              // 3. Dynamic Negative Amount
+              // 3. Total Amount (Amount + Service Fee)
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
                 children: [
                   Text(
-                    '-${widget.amount.toStringAsFixed(2)}',
+                    '-${totalAmount.toStringAsFixed(2)}',
                     style: const TextStyle(
-                      fontSize: 29,
+                      fontSize: 28,
                       fontWeight: FontWeight.w400,
                       color: Color(0xFF1A1A1A),
                       letterSpacing: -0.4,
@@ -152,36 +176,75 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
                   const Text(
                     '(ETB)',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 11,
                       fontWeight: FontWeight.w400,
                       color: Color(0xFF333333),
                     ),
                   ),
                 ],
               ),
+
               const SizedBox(height: 22),
-              const Divider(thickness: 1, height: 1, color: Color(0xFFF2F2F2)),
+
+              const Divider(
+                thickness: 1,
+                height: 1,
+                color: Color(0xFFF2F2F2),
+              ),
+
               const SizedBox(height: 14),
-              // 4. Bank Transaction Metadata Rows
-              _buildDetailRow('Transaction Number:', _transactionNumber),
-              const SizedBox(height: 12),
-              _buildDetailRow('Transaction Time:', _transactionTime),
-              const SizedBox(height: 12),
-              _buildDetailRow('Transaction Type:', 'Transfer To Bank'),
-              const SizedBox(height: 12),
-              _buildDetailRow('Transaction To:', widget.accountName),
-              const SizedBox(height: 12),
-              _buildDetailRow('Bank Account Number:', widget.accountNumber),
-              const SizedBox(height: 12),
-              _buildDetailRow('Bank Name:', widget.bankName),
-              const SizedBox(height: 12),
+
+              // 4. Transaction Details
+              _buildDetailRow(
+                'Transaction Number:',
+                _transactionNumber,
+              ),
+
+              const SizedBox(height: 11),
+
+              _buildDetailRow(
+                'Transaction Time:',
+                _transactionTime,
+              ),
+
+              const SizedBox(height: 11),
+
+              _buildDetailRow(
+                'Transaction Type:',
+                'Transfer To Bank',
+              ),
+
+              const SizedBox(height: 11),
+
+              _buildDetailRow(
+                'Transaction To:',
+                widget.accountName,
+              ),
+
+              const SizedBox(height: 11),
+
+              _buildDetailRow(
+                'Bank Account Number:',
+                widget.accountNumber,
+              ),
+
+              const SizedBox(height: 11),
+
+              _buildDetailRow(
+                'Bank Name:',
+                widget.bankName,
+              ),
+
+              const SizedBox(height: 11),
+
               _buildDetailRow(
                 'Service Fee:',
                 '-${widget.serviceFee.toStringAsFixed(2)} ETB',
               ),
+
               const SizedBox(height: 14),
 
-              // 5. Right-aligned QR Code Link
+              // 5. QR Code
               Align(
                 alignment: Alignment.centerRight,
                 child: GestureDetector(
@@ -189,13 +252,17 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.qr_code_2, color: primaryGreen, size: 20),
+                      Icon(
+                        Icons.qr_code_2,
+                        color: primaryGreen,
+                        size: 19,
+                      ),
                       SizedBox(width: 5),
                       Text(
                         'QR Code',
                         style: TextStyle(
                           color: primaryGreen,
-                          fontSize: 14,
+                          fontSize: 13,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -203,9 +270,10 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
                   ),
                 ),
               ),
+
               const SizedBox(height: 16),
 
-              // 6. FAYDA Promo Banner Image
+              // 6. Fayda Banner
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: Image.asset(
@@ -214,9 +282,10 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
                   fit: BoxFit.fitWidth,
                 ),
               ),
+
               const SizedBox(height: 9),
 
-              // 7. Banner Indicator Dots
+              // 7. Banner Dots
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -233,7 +302,10 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
                     width: 6.5,
                     height: 6.5,
                     decoration: BoxDecoration(
-                      border: Border.all(color: primaryGreen, width: 1),
+                      border: Border.all(
+                        color: primaryGreen,
+                        width: 1,
+                      ),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -242,13 +314,15 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
 
               const Spacer(),
 
-              // 8. Bottom Finished Button
+              // 8. Finished Button
               SizedBox(
                 width: 195,
                 height: 44,
                 child: ElevatedButton(
                   onPressed: () {
-                    Navigator.of(context).popUntil((route) => route.isFirst);
+                    Navigator.of(context).popUntil(
+                      (route) => route.isFirst,
+                    );
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primaryGreen,
@@ -261,12 +335,13 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
                   child: const Text(
                     'Finished',
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
               ),
+
               const SizedBox(height: 10),
             ],
           ),
@@ -275,25 +350,29 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
     );
   }
 
+  // Smaller transaction detail fonts
   Widget _buildDetailRow(String label, String value) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w400,
-            color: Color(0xFF8C8C8C),
+        Flexible(
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w400,
+              color: Color(0xFF8C8C8C),
+            ),
           ),
         ),
+        const SizedBox(width: 8),
         Flexible(
           child: Text(
             value,
             textAlign: TextAlign.right,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 13.5,
+              fontSize: 12,
               fontWeight: FontWeight.w400,
               color: Color(0xFF1A1A1A),
             ),
@@ -303,4 +382,3 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
     );
   }
 }
-
