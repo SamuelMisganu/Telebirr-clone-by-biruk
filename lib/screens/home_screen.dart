@@ -3,12 +3,12 @@ import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:marquee/marquee.dart';
-import 'package:telebirrbybr7/constants.dart';
-import 'package:telebirrbybr7/widgets/balance_info.dart';
-import 'package:telebirrbybr7/widgets/grid_content.dart';
-import 'package:telebirrbybr7/widgets/notification_area.dart';
-import 'package:telebirrbybr7/widgets/transaction%20detail.dart';
-import 'package:telebirrbybr7/widgets/user_introduction.dart';
+import 'package:telebirrbyabush/constants.dart';
+import 'package:telebirrbyabush/widgets/balance_info.dart';
+import 'package:telebirrbyabush/widgets/grid_content.dart';
+import 'package:telebirrbyabush/widgets/notification_area.dart';
+import 'package:telebirrbyabush/widgets/transaction%20detail.dart';
+import 'package:telebirrbyabush/widgets/user_introduction.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -256,7 +256,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
-
 class ImageSliderIndicator extends StatelessWidget {
 const ImageSliderIndicator({
 super.key,
