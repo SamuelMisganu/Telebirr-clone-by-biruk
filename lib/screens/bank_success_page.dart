@@ -24,10 +24,12 @@ class BankSuccessPage extends StatefulWidget {
 }
 
 class _BankSuccessPageState extends State<BankSuccessPage> {
+  static const primaryGreen = Color(0xFF8CC63F);
+
   late final String _transactionTime;
   late final String _transactionNumber;
 
-  // Amount + Service Fee
+  // Total deduction
   double get totalAmount => widget.amount + widget.serviceFee;
 
   @override
@@ -49,9 +51,7 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
 
   String _formatCurrentTime() {
     final now = DateTime.now();
-
-    String twoDigits(int n) =>
-        n.toString().padLeft(2, '0');
+    String twoDigits(int n) => n.toString().padLeft(2, '0');
 
     return '${now.year}/${twoDigits(now.month)}/${twoDigits(now.day)} '
         '${twoDigits(now.hour)}:${twoDigits(now.minute)}:${twoDigits(now.second)}';
@@ -71,8 +71,6 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
 
   @override
   Widget build(BuildContext context) {
-    const primaryGreen = Color(0xFF8CC63F);
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -80,56 +78,18 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
           padding: const EdgeInsets.fromLTRB(18, 22, 18, 22),
           child: Column(
             children: [
-              // 1. Download and Share
+              // Download and Share
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  GestureDetector(
-                    onTap: () {},
-                    child: const Row(
-                      children: [
-                        Icon(
-                          Icons.download_outlined,
-                          color: primaryGreen,
-                          size: 18,
-                        ),
-                        SizedBox(width: 4),
-                        Text(
-                          'Download',
-                          style: TextStyle(
-                            color: primaryGreen,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () {},
-                    child: const Row(
-                      children: [
-                        Icon(
-                          Icons.share_outlined,
-                          color: primaryGreen,
-                          size: 18,
-                        ),
-                        SizedBox(width: 4),
-                        Text(
-                          'Share',
-                          style: TextStyle(
-                            color: primaryGreen,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  _topAction(Icons.download_outlined, 'Download'),
+                  _topAction(Icons.share_outlined, 'Share'),
                 ],
               ),
 
               const SizedBox(height: 18),
 
-              // 2. Successful Checkmark
+              // Successful icon
               Container(
                 width: 50,
                 height: 50,
@@ -151,13 +111,12 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
                 style: TextStyle(
                   color: primaryGreen,
                   fontSize: 14,
-                  fontWeight: FontWeight.w400,
                 ),
               ),
 
               const SizedBox(height: 36),
 
-              // 3. Total Amount (Amount + Service Fee)
+              // Amount + Service Fee
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -177,7 +136,6 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
                     '(ETB)',
                     style: TextStyle(
                       fontSize: 11,
-                      fontWeight: FontWeight.w400,
                       color: Color(0xFF333333),
                     ),
                   ),
@@ -194,47 +152,41 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
 
               const SizedBox(height: 14),
 
-              // 4. Transaction Details
+              // Transaction details
               _buildDetailRow(
                 'Transaction Number:',
                 _transactionNumber,
               ),
-
               const SizedBox(height: 11),
 
               _buildDetailRow(
                 'Transaction Time:',
                 _transactionTime,
               ),
-
               const SizedBox(height: 11),
 
               _buildDetailRow(
                 'Transaction Type:',
                 'Transfer To Bank',
               ),
-
               const SizedBox(height: 11),
 
               _buildDetailRow(
                 'Transaction To:',
                 widget.accountName,
               ),
-
               const SizedBox(height: 11),
 
               _buildDetailRow(
                 'Bank Account Number:',
                 widget.accountNumber,
               ),
-
               const SizedBox(height: 11),
 
               _buildDetailRow(
                 'Bank Name:',
                 widget.bankName,
               ),
-
               const SizedBox(height: 11),
 
               _buildDetailRow(
@@ -244,103 +196,19 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
 
               const SizedBox(height: 14),
 
-              // 5. QR Code
-              Align(
-                alignment: Alignment.centerRight,
-                child: GestureDetector(
-                  onTap: () {},
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.qr_code_2,
-                        color: primaryGreen,
-                        size: 19,
-                      ),
-                      SizedBox(width: 5),
-                      Text(
-                        'QR Code',
-                        style: TextStyle(
-                          color: primaryGreen,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              _qrCode(),
 
               const SizedBox(height: 16),
 
-              // 6. Fayda Banner
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Image.asset(
-                  'images/fayda_banner.jpg',
-                  width: double.infinity,
-                  fit: BoxFit.fitWidth,
-                ),
-              ),
+              _banner(),
 
               const SizedBox(height: 9),
 
-              // 7. Banner Dots
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 6.5,
-                    height: 6.5,
-                    decoration: const BoxDecoration(
-                      color: primaryGreen,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Container(
-                    width: 6.5,
-                    height: 6.5,
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: primaryGreen,
-                        width: 1,
-                      ),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ],
-              ),
+              _bannerDots(),
 
               const Spacer(),
 
-              // 8. Finished Button
-              SizedBox(
-                width: 195,
-                height: 44,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(context).popUntil(
-                      (route) => route.isFirst,
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryGreen,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: const Text(
-                    'Finished',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ),
+              _finishedButton(),
 
               const SizedBox(height: 10),
             ],
@@ -350,7 +218,25 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
     );
   }
 
-  // Smaller transaction detail fonts
+  Widget _topAction(IconData icon, String label) {
+    return GestureDetector(
+      onTap: () {},
+      child: Row(
+        children: [
+          Icon(icon, color: primaryGreen, size: 18),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              color: primaryGreen,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildDetailRow(String label, String value) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -379,6 +265,99 @@ class _BankSuccessPageState extends State<BankSuccessPage> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _qrCode() {
+    return Align(
+      alignment: Alignment.centerRight,
+      child: GestureDetector(
+        onTap: () {},
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.qr_code_2,
+              color: primaryGreen,
+              size: 19,
+            ),
+            SizedBox(width: 5),
+            Text(
+              'QR Code',
+              style: TextStyle(
+                color: primaryGreen,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _banner() {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: Image.asset(
+        'images/fayda_banner.jpg',
+        width: double.infinity,
+        fit: BoxFit.fitWidth,
+      ),
+    );
+  }
+
+  Widget _bannerDots() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: 6.5,
+          height: 6.5,
+          decoration: const BoxDecoration(
+            color: primaryGreen,
+            shape: BoxShape.circle,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Container(
+          width: 6.5,
+          height: 6.5,
+          decoration: BoxDecoration(
+            border: Border.all(color: primaryGreen, width: 1),
+            shape: BoxShape.circle,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _finishedButton() {
+    return SizedBox(
+      width: 195,
+      height: 44,
+      child: ElevatedButton(
+        onPressed: () {
+          Navigator.of(context).popUntil(
+            (route) => route.isFirst,
+          );
+        },
+        style: ElevatedButton.styleFrom(
+          backgroundColor: primaryGreen,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+        child: const Text(
+          'Finished',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
     );
   }
 }
