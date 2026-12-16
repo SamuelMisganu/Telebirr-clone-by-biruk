@@ -5,11 +5,13 @@ import '../widgets/transaction detail.dart';
 class TransactionSuccessPage extends StatefulWidget {
   final double amount;
   final String recipientName;
+  final double serviceFee;
 
   const TransactionSuccessPage({
     super.key,
     required this.amount,
     required this.recipientName,
+    this.serviceFee = 1.00,
   });
 
   @override
@@ -127,7 +129,7 @@ class _TransactionSuccessPageState extends State<TransactionSuccessPage> {
               ),
               const SizedBox(height: 46),
 
-              // 3. Dynamic Negative Amount (-262.00 (ETB))
+              // 3. Dynamic Negative Amount
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -156,7 +158,6 @@ class _TransactionSuccessPageState extends State<TransactionSuccessPage> {
               const SizedBox(height: 26),
               const Divider(thickness: 1, height: 1, color: Color(0xFFF2F2F2)),
               const SizedBox(height: 15),
-
               // 4. Transaction Metadata Rows
               _buildDetailRow('Transaction Time:', _transactionTime),
               const SizedBox(height: 13),
@@ -165,6 +166,11 @@ class _TransactionSuccessPageState extends State<TransactionSuccessPage> {
               _buildDetailRow('Transaction To:', widget.recipientName),
               const SizedBox(height: 13),
               _buildDetailRow('Transaction Number:', _transactionNumber),
+              const SizedBox(height: 13),
+              _buildDetailRow(
+                'Service Fee:',
+                '-${widget.serviceFee.toStringAsFixed(2)} ETB',
+              ),
               const SizedBox(height: 15),
 
               // 5. Right-aligned QR Code Link
