@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:telebirrbybr7/colors.dart';
-import 'package:telebirrbybr7/screens/main_screen.dart';
+import 'package:telebirrbyabush/colors.dart';
+import 'package:telebirrbyabush/screens/main_screen.dart';
 
 void main() {
   SystemChrome.setSystemUIOverlayStyle(
